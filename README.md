@@ -1,16 +1,45 @@
-<h1 align=center>caelestia-shell</h1>
+<h1 align=center>caelestia-liquid-glass-x-material-you-shell</h1>
 
 <div align=center>
 
-![GitHub last commit](https://img.shields.io/github/last-commit/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
-![GitHub Repo stars](https://img.shields.io/github/stars/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=b9c8da)
-![GitHub repo size](https://img.shields.io/github/repo-size/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
+![GitHub last commit](https://img.shields.io/github/last-commit/tsnAnh/caelestia-liquid-glass-x-material-you-shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
+![GitHub Repo stars](https://img.shields.io/github/stars/tsnAnh/caelestia-liquid-glass-x-material-you-shell?style=for-the-badge&labelColor=101418&color=b9c8da)
+![GitHub repo size](https://img.shields.io/github/repo-size/tsnAnh/caelestia-liquid-glass-x-material-you-shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
 [![Ko-Fi donate](https://img.shields.io/badge/donate-kofi?style=for-the-badge&logo=ko-fi&logoColor=ffffff&label=ko-fi&labelColor=101418&color=f16061&link=https%3A%2F%2Fko-fi.com%2Fsoramane)](https://ko-fi.com/soramane)
 [![Discord invite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscordapp.com%2Fapi%2Finvites%2FBGDCFCmMBk%3Fwith_counts%3Dtrue&query=approximate_member_count&style=for-the-badge&logo=discord&logoColor=ffffff&label=discord&labelColor=101418&color=96f1f1&link=https%3A%2F%2Fdiscord.gg%2FBGDCFCmMBk)][discord]
 
 </div>
 
 https://github.com/user-attachments/assets/0840f496-575c-4ca6-83a8-87bb01a85c5f
+
+## This fork
+
+> [!IMPORTANT]
+> This repository is a fork of the original [Caelestia Shell](https://github.com/caelestia-dots/shell) by the Caelestia project. Original shell design, architecture, assets, and implementation belong to its upstream authors and contributors. This fork preserves that history and adds only the Material You and HyprGlass customizations documented below.
+>
+> HyprGlass originates from [hyprnux/hyprglass](https://github.com/hyprnux/hyprglass); its bundled copy retains the original MIT license and attribution.
+
+Fork additions:
+
+- theme-background-tinted glass for Caelestia bars, borders, dashboards, and drawers
+- realtime workspace/video sampling for `caelestia-drawers`
+- full-resolution dual-source blur and lens-distortion pipeline
+- high-contrast Material You text, icons, and launcher selection
+- bundled HyprGlass source pinned to upstream v0.7.0
+
+### Install bundled HyprGlass
+
+Build against the headers for your installed Hyprland version:
+
+```sh
+./scripts/install-hyprglass.sh
+```
+
+Load [`examples/hyprland-liquid-glass.lua`](examples/hyprland-liquid-glass.lua) from your Hyprland Lua configuration. Merge [`examples/caelestia-shell.json`](examples/caelestia-shell.json) into `~/.config/caelestia/shell.json`; NVIDIA users can use it unchanged, while other GPUs should update `services.gpuType`. The optional [`examples/caelestia-cli.json`](examples/caelestia-cli.json) prevents Caelestia from recolouring live terminal sessions.
+
+The current preset keeps edge refraction disabled and uses lens distortion. Set `refraction_strength` and `chromatic_aberration` above zero in the example to restore edge refraction.
+
+HyprGlass is vendored under [`hyprglass/`](hyprglass) with its original MIT license and patch provenance. Caelestia Shell retains its upstream GPL license.
 
 ## Components
 
@@ -41,7 +70,7 @@ and likely to be unstable/have bugs. Regular users are recommended to use the st
 You can run the shell directly via `nix run`:
 
 ```sh
-nix run github:caelestia-dots/shell#with-cli
+nix run github:tsnAnh/caelestia-liquid-glass-x-material-you-shell#with-cli
 ```
 
 Or add it to your system configuration:
@@ -52,7 +81,7 @@ Or add it to your system configuration:
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     caelestia-shell = {
-      url = "github:caelestia-dots/shell";
+      url = "github:tsnAnh/caelestia-liquid-glass-x-material-you-shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -108,7 +137,7 @@ Then build and install using CMake.
 
 ```sh
 cd $XDG_CONFIG_HOME/quickshell
-git clone https://github.com/caelestia-dots/shell.git caelestia
+git clone https://github.com/tsnAnh/caelestia-liquid-glass-x-material-you-shell.git caelestia
 
 cd caelestia
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/

@@ -70,8 +70,8 @@ StyledListView {
     highlightFollowsCurrentItem: false
     highlight: StyledRect {
         radius: Tokens.rounding.large
-        color: Colours.palette.m3onSurface
-        opacity: 0.08
+        color: Colours.palette.m3primary
+        opacity: 0.18
 
         y: root.currentItem?.y ?? 0
         implicitWidth: root.width

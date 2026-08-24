@@ -1,0 +1,16 @@
+{
+  "appearance": {
+    "transparency": {
+      "base": 0.17,
+      "enabled": true,
+      "layers": 0.17
+    }
+  },
+  "border": {
+    "thickness": 10
+  },
+  "services": {
+    "gpuType": "NVIDIA",
+    "useFahrenheit": false
+  }
+}

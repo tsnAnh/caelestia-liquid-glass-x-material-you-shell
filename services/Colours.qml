@@ -76,10 +76,15 @@ Singleton {
             if (colours.hasOwnProperty(propName))
                 colours[propName] = `#${colour}`;
         }
+
+        if (scheme.mode === "light") {
+            colours.m3onSurfaceVariant = colours.m3onSurface;
+            colours.m3outline = colours.m3onSurface;
+        }
     }
 
     function setMode(mode: string): void {
-        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", ...(scheme === "catppuccin" ? ["-f", mode === "light" ? "latte" : "mocha"] : []), "-m", mode]);
     }
 
     function reloadHyprRules(): void {

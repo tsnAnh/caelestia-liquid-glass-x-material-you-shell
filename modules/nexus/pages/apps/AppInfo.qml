@@ -48,7 +48,7 @@ PageBase {
             IconImage {
                 asynchronous: true
                 implicitSize: Math.round(Tokens.font.icon.large.pointSize * 3)
-                source: Quickshell.iconPath(root.app?.icon, "image-missing")
+                source: Quickshell.iconPath(root.app?.icon, "system-run")
             }
 
             ColumnLayout {

@@ -48,6 +48,7 @@ Item {
         id: search
 
         objectName: "launcherSearch"
+        bg.color: "transparent"
 
         anchors.left: parent.left
         anchors.right: parent.right
