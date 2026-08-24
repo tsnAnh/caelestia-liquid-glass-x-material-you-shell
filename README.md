@@ -23,7 +23,7 @@ Fork additions:
 
 - theme-background-tinted glass for Caelestia bars, borders, dashboards, and drawers
 - realtime workspace/video sampling for `caelestia-drawers`
-- full-resolution dual-source blur and lens-distortion pipeline
+- dual-source blur and lens-distortion pipeline with half-resolution live drawer sampling
 - high-contrast Material You text, icons, and launcher selection
 - bundled HyprGlass source pinned to upstream v0.7.0
 

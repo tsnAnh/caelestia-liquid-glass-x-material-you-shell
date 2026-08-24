@@ -8,6 +8,6 @@ This copy adds:
 - separate raw and blurred scene textures
 - QML alpha-mask edge detection for layer surfaces
 - smooth eight-direction lens-edge sampling
-- full-resolution 4K capture, 24-tap blur, and wider sampling padding
+- adaptive half-resolution live capture, up to 24-tap blur, and wider sampling padding
 
 HyprGlass remains MIT licensed; see [`LICENSE`](LICENSE).

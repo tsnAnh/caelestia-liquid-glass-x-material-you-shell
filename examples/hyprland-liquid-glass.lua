@@ -8,7 +8,7 @@ if hl.plugin.hyprglass then
     hg.preset("caelestia", {
         inherits = "clear",
         blur_strength = 2.0,
-        blur_iterations = 5,
+        blur_iterations = 1,
         lens_distortion = 0.16,
         refraction_strength = 0.0,
         chromatic_aberration = 0.0,
