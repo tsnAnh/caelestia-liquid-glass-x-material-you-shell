@@ -27,7 +27,11 @@ done
 
 # 2. AUR/foreign packages that need a rebuild (needs rebuild-detector).
 if command -v checkrebuild >/dev/null; then
-    stale=$(checkrebuild 2>/dev/null | awk '{print $2}' | sort -u | paste -sd' ')
+    # Packages listed in the ignore file (one per line, # comments) are skipped,
+    # e.g. prebuilt -bin packages with optional libs that a rebuild can't fix.
+    ignore_file="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/healthcheck-ignore"
+    ignore=$(sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$ignore_file" 2>/dev/null)
+    stale=$(checkrebuild 2>/dev/null | awk '{print $2}' | sort -u | grep -vxF -e "${ignore:-}" | grep -v '^$' | paste -sd' ')
     [[ -n $stale ]] && problems+=("Packages need rebuild: $stale  →  yay -S --rebuild $stale")
 fi
 

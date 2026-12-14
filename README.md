@@ -57,6 +57,8 @@ Run the health check from your Hyprland autostart, after the shell starts:
 hl.exec_cmd("$HOME/.local/bin/caelestia-healthcheck 15")
 ```
 
+To silence a package that a rebuild cannot fix (for example a prebuilt `-bin` package with optional libraries), list it in `~/.config/caelestia/healthcheck-ignore`, one per line.
+
 ## Components
 
 -   Widgets: [`Quickshell`](https://quickshell.outfoxxed.me)
