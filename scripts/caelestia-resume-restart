@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+qs_bin="${QS_BIN:-qs}"
+caelestia_bin="${CAELESTIA_BIN:-caelestia}"
+hyprctl_bin="${HYPRCTL_BIN:-hyprctl}"
+sleep_bin="${SLEEP_BIN:-sleep}"
+pgrep_bin="${PGREP_BIN:-pgrep}"
+
+wait_for_output() {
+    local attempt
+    for ((attempt = 0; attempt < 10; attempt++)); do
+        if "$hyprctl_bin" monitors -j | grep -Eq '"dpmsStatus"[[:space:]]*:[[:space:]]*true'; then
+            return 0
+        fi
+        "$sleep_bin" 1
+    done
+    return 1
+}
+
+wait_for_shell_exit() {
+    local attempt
+    for ((attempt = 0; attempt < 10; attempt++)); do
+        if ! "$pgrep_bin" -u "$(id -u)" -f '(^|/)qs -c caelestia([[:space:]]|$)' >/dev/null; then
+            return 0
+        fi
+        "$sleep_bin" 1
+    done
+    return 1
+}
+
+restart_shell() {
+    local attempt
+
+    wait_for_output || return 0
+    "$sleep_bin" 2
+    "$qs_bin" -c caelestia kill || true
+    wait_for_shell_exit || return 1
+
+    # Quickshell releases its IPC endpoint asynchronously after a clean kill.
+    for ((attempt = 0; attempt < 5; attempt++)); do
+        if env \
+            QML_IMPORT_PATH="${QML_IMPORT_PATH:-$HOME/.local/lib/qt6/qml}" \
+            CAELESTIA_LIB_DIR="${CAELESTIA_LIB_DIR:-$HOME/.local/lib/caelestia}" \
+            QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-gtk3}" \
+            "$caelestia_bin" shell -d; then
+            return 0
+        fi
+        "$sleep_bin" 1
+    done
+
+    return 1
+}
+
+if [[ "${1:-}" == "--handle-sleep" ]]; then
+    # login1 sends true before suspend and false only after resume.
+    [[ "${2:-}" == "false" ]] && restart_shell
+    exit 0
+fi
+
+dbus-monitor --system "type='signal',sender='org.freedesktop.login1',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'" |
+    while IFS= read -r line; do
+        if [[ "$line" == *"boolean false"* ]]; then
+            "$0" --handle-sleep false
+        fi
+    done

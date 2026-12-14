@@ -41,6 +41,22 @@ The current preset keeps edge refraction disabled and uses lens distortion. Set 
 
 HyprGlass is vendored under [`hyprglass/`](hyprglass) with its original MIT license and patch provenance. Caelestia Shell retains its upstream GPL license.
 
+### Helper scripts
+
+[`scripts/caelestia-healthcheck`](scripts/caelestia-healthcheck) sends a desktop notification at login when the shell failed to start, a local Caelestia plugin links to a missing library, or (with `rebuild-detector` installed) an AUR package such as `libcava` or `quickshell-git` needs rebuilding after a system update. [`scripts/caelestia-resume-restart`](scripts/caelestia-resume-restart) restarts the shell after resume so it picks up re-enumerated displays.
+
+```sh
+install -Dm755 scripts/caelestia-healthcheck scripts/caelestia-resume-restart -t ~/.local/bin
+install -Dm644 scripts/systemd/caelestia-resume-restart.service -t ~/.config/systemd/user
+systemctl --user enable --now caelestia-resume-restart.service
+```
+
+Run the health check from your Hyprland autostart, after the shell starts:
+
+```lua
+hl.exec_cmd("$HOME/.local/bin/caelestia-healthcheck 15")
+```
+
 ## Components
 
 -   Widgets: [`Quickshell`](https://quickshell.outfoxxed.me)

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Warns (desktop notification) when Caelestia is broken, usually after a system
+# update left an AUR package or the local Caelestia plugins linked to a library
+# version that no longer exists. Run at login after the shell starts.
+#
+# Usage: caelestia-healthcheck [delay-seconds]   (default 15)
+
+set -uo pipefail
+
+delay="${1:-15}"
+plugin_dirs=("${CAELESTIA_QML_DIR:-$HOME/.local/lib/qt6/qml/Caelestia}" "${CAELESTIA_LIB_DIR:-$HOME/.local/lib/caelestia}")
+log_root="/run/user/$(id -u)/quickshell/by-id"
+state_log="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/healthcheck.log"
+
+sleep "$delay"
+
+problems=()
+
+# 1. Local Caelestia plugins (not managed by pacman, so checkrebuild can't see them).
+for dir in "${plugin_dirs[@]}"; do
+    [[ -d $dir ]] || continue
+    while IFS= read -r -d '' so; do
+        missing=$(ldd "$so" 2>/dev/null | awk '/not found/ {print $1}' | sort -u | paste -sd' ')
+        [[ -n $missing ]] && problems+=("${so#"$HOME"/}: missing $missing")
+    done < <(find "$dir" -type f -name '*.so*' -print0)
+done
+
+# 2. AUR/foreign packages that need a rebuild (needs rebuild-detector).
+if command -v checkrebuild >/dev/null; then
+    stale=$(checkrebuild 2>/dev/null | awk '{print $2}' | sort -u | paste -sd' ')
+    [[ -n $stale ]] && problems+=("Packages need rebuild: $stale  →  yay -S --rebuild $stale")
+fi
+
+# 3. Is the shell actually running? If not, show the error from its last log.
+if ! pgrep -u "$(id -u)" -f '(^|/)qs -c caelestia([[:space:]]|$)' >/dev/null; then
+    last_log=$(ls -t "$log_root"/*/log.log 2>/dev/null | head -1)
+    err=""
+    [[ -n $last_log ]] && err=$(sed 's/\x1b\[[0-9;]*m//g' "$last_log" | grep -E 'ERROR' | tail -2 | sed 's/^ *ERROR: *//' | paste -sd' ')
+    problems+=("Shell is not running. ${err:-No log found.}")
+fi
+
+if ((${#problems[@]})); then
+    body=$(printf '• %s\n' "${problems[@]}")
+    mkdir -p "$(dirname "$state_log")"
+    printf '[%s]\n%s\n\n' "$(date '+%F %T')" "$body" >>"$state_log"
+    notify-send -u critical -a Caelestia "Caelestia needs attention" "$body"
+    exit 1
+fi
+exit 0
